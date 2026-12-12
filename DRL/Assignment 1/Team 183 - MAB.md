@@ -97,7 +97,7 @@ The maximum empirical arm probability was μ* = 0.941176. Optimal arm(s): 2. All
 - **Epsilon-greedy:** ε = 0.01, 0.05, and 0.10; every valid arm is pulled once before exploitation/exploration.
 - **UCB:** `Q(k) + c√(ln(t)/N(k))` using pre-selection estimates/counts; c = 2 and 4. Every valid arm is initialized once.
 
-Group configuration: G=183, `random.seed(183)`, and `numpy.random.seed(183)`. Each configuration ran 5 independent streams for 50,000 rounds including initialization. Seed schedule: `group*100000 + config_index*1000 + run_index*37 + 1`. Estimates/counts and environment counts reset before each independent run. Ties were broken uniformly at random. Python 3.12.16, NumPy 2.3.5, pandas 2.2.3, Pillow 13.0.0.
+Group configuration: G=183, `random.seed(183)`, and `numpy.random.seed(183)`. Each configuration ran 5 independent streams for 50,000 rounds including initialization. The loop uses zero-based indices t=0,…,49,999; for initialized policies, rounds t=0,…,41 pull each arm once, and UCB is first evaluated at t=42 using ln(t+1), the 1-based round count. UCB counts and estimates are read before the current selection. Seed schedule: `group*100000 + config_index*1000 + run_index*37 + 1`. Estimates/counts and environment counts reset before each independent run. Ties were broken uniformly at random. Python 3.12.16, NumPy 2.3.5, pandas 2.2.3, Pillow 13.0.0.
 
 ## Results
 
@@ -117,16 +117,16 @@ Group configuration: G=183, `random.seed(183)`, and `numpy.random.seed(183)`. Ea
 
 ### Interpretation
 
-Greedy achieved the highest mean final reward (47,020.80); Greedy achieved the lowest mean final pseudo-regret (38.59). Uniform allocation spent most pulls on lower-risk segments. Here the seeded initialization exposed a highly informative segment early, which let Greedy perform very well. Greedy can fail when fraud is rare: an early zero can suppress a truly risky arm while a lucky arm receives most later pulls. Increasing epsilon consumed more rounds on exploration and reduced reward in these runs. UCB with c=4 explored more broadly and had greater regret than c=2 in this dataset.
+Greedy achieved both the highest mean final reward (47,020.80) and lowest mean final pseudo-regret (38.59). It identified the maximum-risk segment (arm 2: cluster 0, gas_transport; μ=0.941176) and allocated 99.92% of pulls to an optimal arm. Uniform allocation spent most pulls on lower-risk segments. Here the seeded initialization exposed a highly informative segment early, which let Greedy perform very well. Greedy can fail when fraud is rare: an early zero can suppress a truly risky arm while a lucky arm receives most later pulls. Increasing epsilon consumed more rounds on exploration and reduced reward in these runs. UCB with c=4 explored more broadly and had greater regret than c=2 in this dataset.
 
 If fraud probabilities change over time, stationary sample averages may lag behind the current rates. Fixed epsilon continues to explore; Greedy and ordinary UCB may need discounted estimates, sliding windows, or change detection to adapt.
 
 ## Reproducibility and artifacts
 
-- Complete executable implementation, modular cells, and generated table/figure code: [`notebooks/Team_183_MAB.ipynb`](notebooks/Team_183_MAB.ipynb).
+- Complete executable implementation and generated tables/figures: [`Python notebooks consolidated/Team_183_MAB.ipynb`](Python%20notebooks%20consolidated/Team_183_MAB.ipynb).
 - Privacy-safe processed data: [`outputs/mab/processed_fraud_safe.csv`](outputs/mab/processed_fraud_safe.csv).
 - Arm statistics: [`outputs/mab/arm_statistics.csv`](outputs/mab/arm_statistics.csv).
-- Strategy table and learning-curve series: `outputs/mab/strategy_comparison.csv` and `outputs/mab/mab_mean_curves.csv`.
+- Strategy table and learning-curve series: `outputs/mab/mab_comparison.csv` and `outputs/mab/mab_mean_curves.csv`. The standalone modular implementation is in [`Modular Project/src/mab.py`](Modular%20Project/src/mab.py) and [`Modular Project/src/plots.py`](Modular%20Project/src/plots.py).
 
 ## Lab evidence
 

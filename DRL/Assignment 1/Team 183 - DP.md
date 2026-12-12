@@ -79,6 +79,17 @@ VI starts from zero, applies synchronous Bellman optimality updates over all non
 | Crucial | VI | 13 | — | 0.0831 | 0.000000 | -192,843.30 |
 | Crucial | PI | 15 | 2.0 | 0.0529 | — | -192,843.30 |
 
+### VI-versus-PI comparison table
+
+The following table combines the metrics explicitly requested for the algorithm comparison. “Sweeps” is VI Bellman sweeps for VI and total policy-evaluation sweeps for PI. Wall-clock runtimes are from the recorded modular run and may change across machines.
+
+| Product | Algorithm | Bellman/evaluation sweeps | PI improvement iterations | Runtime (s) | Optimal initial-state value | Mean total cost | Mean unmet demand | Fulfillment |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Asus Z10PE-D16 WS | VI | 13 | — | 0.0565 | -134,512.09 | 134,131.40 | 44.73 | 66.80% |
+| Asus Z10PE-D16 WS | PI | 32 | 3.0 | 0.0721 | -134,512.09 | 134,131.40 | 44.73 | 66.80% |
+| Crucial | VI | 13 | — | 0.0833 | -192,843.30 | 191,261.00 | 188.40 | 9.60% |
+| Crucial | PI | 15 | 2.0 | 0.0533 | -192,843.30 | 191,261.00 | 188.40 | 9.60% |
+
 ### Generated convergence and state heatmaps
 
 **Asus Z10PE-D16 WS — convergence**
@@ -107,7 +118,7 @@ VI starts from zero, applies synchronous Bellman optimality updates over all non
 
 ## Policy evaluation
 
-VI and PI were tested on the exact same 100 demand trajectories for each product, using common random numbers and seed 183. Fulfillment is fulfilled units divided by total demand × 100. Total demand is positive for both products.
+VI and PI were tested on the exact same 100 demand trajectories for each product, using common random numbers and seed 183. Fulfillment is fulfilled units divided by total demand × 100; it would be reported as N/A if total demand were zero. Total demand is positive for both products.
 
 | Product | Algorithm | Mean purchasing cost | Mean holding cost | Mean shortage cost | Mean total cost | Mean unmet demand | Fulfillment |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -115,6 +126,10 @@ VI and PI were tested on the exact same 100 demand trajectories for each product
 | Asus Z10PE-D16 WS | PI | 57,104.19 | 13,958.80 | 63,068.41 | 134,131.40 | 44.73 | 66.80% |
 | Crucial | VI | 4,944.70 | 0.00 | 186,316.30 | 191,261.00 | 188.40 | 9.60% |
 | Crucial | PI | 4,944.70 | 0.00 | 186,316.30 | 191,261.00 | 188.40 | 9.60% |
+
+### Ordering-pattern interpretation
+
+The selected demand histories are sparse, and the known monthly demand profile matters. For Asus Z10PE-D16 WS, nominal demand is 134 units in month 9 (August 2017) and zero in the preceding months; the policy orders up to Xmax=9 in earlier months to build stock because the per-month order cap prevents waiting until month 9 to accumulate enough inventory. For Crucial, nominal demand is 210 units in month 1 (December 2016), but initial inventory plus the month-1 Xmax=10 order is far below demand, so shortage is unavoidable; the policy orders zero in later zero-demand months. These explanations are for the nominal forecast; realized low/normal/high demand is stochastic.
 
 ## Shortage-penalty sensitivity
 
@@ -1013,11 +1028,14 @@ VI and PI returned the same optimal values and policies in these results. Differ
 
 Group G=183; `random.seed(183)` and `numpy.random.seed(183)`. Product selection seed: 183. VI/PI tolerance θ=10⁻³; horizon=12 months; policy evaluation trajectories=100; shortage penalty multiplier=2, sensitivity multiplier=5. Python 3.12.16, NumPy 2.3.5, pandas 2.2.3, Pillow 13.0.0.
 
-- Complete implementation, modular solver/environment/evaluation/plot cells, and generated tables/figures: [`notebooks/Team_183_DP.ipynb`](notebooks/Team_183_DP.ipynb).
-- Monthly product data: `outputs/dp/selected_product_monthly.csv`.
-- Solver and trajectory summaries: `outputs/dp/solver_comparison.csv` and `outputs/dp/policy_evaluation.csv`.
-- Full value and ordering policy table: `outputs/dp/value_function_and_policy.csv`.
+- Complete implementation and generated tables/figures: [`Python notebooks consolidated/Team_183_DP.ipynb`](Python%20notebooks%20consolidated/Team_183_DP.ipynb). Modular source is in [`Modular Project/src/inventory.py`](Modular%20Project/src/inventory.py), [`Modular Project/src/dynamic_programming.py`](Modular%20Project/src/dynamic_programming.py), [`Modular Project/src/evaluation.py`](Modular%20Project/src/evaluation.py), and [`Modular Project/src/plots.py`](Modular%20Project/src/plots.py).
+- Monthly product data: [`outputs/dp/selected_product_monthly.csv`](outputs/dp/selected_product_monthly.csv).
+- Combined solver and trajectory metrics: [`outputs/dp/dp_comparison.csv`](outputs/dp/dp_comparison.csv).
+- Value and order arrays are available per algorithm in `outputs/dp/{product}_VI_values.csv`, `outputs/dp/{product}_PI_values.csv`, `outputs/dp/{product}_VI_policy.csv`, and `outputs/dp/{product}_PI_policy.csv`; the complete joined 876-state table is printed above.
 
-## Lab evidence
+## Submission and lab evidence
+
+The assignment requires two separate PDFs (MAB and DP). This Markdown report is an editable source report and does not replace those PDFs. The current assignment folder contains DOCX exports but no PDF files. Export both reports to separate PDFs before submitting. The rubric also asks for commented source code in the report; the linked notebooks and modular Python files contain the implementation, so include those source modules as code appendices in the PDF or submit them as clearly identified accompanying code files.
+
 
 Local execution was used for these results. Complete the authorized Prayogshala run and attach the genuine timestamp, VM ID, and timestamped screenshots. No virtual-lab execution is claimed.
