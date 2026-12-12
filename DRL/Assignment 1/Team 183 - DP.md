@@ -1,5 +1,9 @@
 # Group 183 — Dynamic Programming: Inventory Management
 
+## Assignment Overview
+
+This report covers Part 2 of the lab: modeling 12-month inventory decisions as independent finite-horizon MDPs for two selected products. It prepares monthly demand and costs, defines the inventory transition and reward model, compares Value Iteration with Policy Iteration, and evaluates their policies using shared demand trajectories, visualizations, and a shortage-penalty sensitivity analysis.
+
 ## Formulation
 
 State is `(month i, opening inventory a)` for i=1,…,12; month 13 is terminal with value zero. Inventory and order quantities lie on multiples of Δ. Feasible action x satisfies `0 ≤ x ≤ min(Xmax, C − a)`. Capacity is twice the maximum observed monthly demand, Xmax is the floor-to-Δ multiple of the ceiling of 75% of average monthly demand, initial inventory is 50% of average monthly demand rounded to the nearest multiple, and demand outcomes are rounded to the nearest multiple. Δ=10 unless a capacity or order bound would round to zero, in which case Δ is reduced as needed. Values use Python nearest rounding (ties to even).
@@ -9,6 +13,8 @@ For nominal demand dᵢ, low/normal/high demand is 0.8dᵢ/dᵢ/1.2dᵢ with pro
 ## Commented Source Code
 
 The following modular, documented source files implement data preparation, the inventory environment, Value Iteration, Policy Iteration, common-random-number evaluation, plots, and the CLI.
+
+Reference code base: [SEM2_ASSIGNMENTS — DRL/Assignment 1 at the specified commit](https://github.com/2025ac05291/SEM2_ASSIGNMENTS/tree/a0ee4e06d3d8badfc40c3c9e2b72ce3456e47d86/DRL/Assignment%201).
 
 #### `src/inventory.py`
 
@@ -264,6 +270,8 @@ if __name__=='__main__': main()
 
 ## Implementation Details
 
+### Task 1: Custom inventory environment
+
 ### Data preparation and selected products
 
 The dataset fields were mapped as follows: `ProductName` → Product, `OrderItemQuantity` → Quantity Ordered, `PerUnitPrice` → Cost per Unit, and `OrderDate` was parsed as the usable date field with format `%d-%b-%y`. The date range was 2013-06-21 through 2017-11-01, covering 25 observed calendar months. All mapped dates parsed successfully; missing demand values: 0; missing cost values: 0.
@@ -274,32 +282,12 @@ The model horizon is the latest 12 contiguous calendar months present: 2016-12 t
 
 ### Monthly demand and average unit cost
 
-| Product | Month | Monthly demand | Average unit cost |
-| --- | --- | --- | --- |
-| Asus Z10PE-D16 WS | 2016-12 | 0.00 | 704.99 |
-| Asus Z10PE-D16 WS | 2017-01 | 0.00 | 704.99 |
-| Asus Z10PE-D16 WS | 2017-02 | 0.00 | 704.99 |
-| Asus Z10PE-D16 WS | 2017-03 | 0.00 | 704.99 |
-| Asus Z10PE-D16 WS | 2017-04 | 0.00 | 704.99 |
-| Asus Z10PE-D16 WS | 2017-05 | 0.00 | 704.99 |
-| Asus Z10PE-D16 WS | 2017-06 | 0.00 | 704.99 |
-| Asus Z10PE-D16 WS | 2017-07 | 0.00 | 704.99 |
-| Asus Z10PE-D16 WS | 2017-08 | 134.00 | 704.99 |
-| Asus Z10PE-D16 WS | 2017-09 | 0.00 | 704.99 |
-| Asus Z10PE-D16 WS | 2017-10 | 0.00 | 704.99 |
-| Asus Z10PE-D16 WS | 2017-11 | 0.00 | 704.99 |
-| Crucial | 2016-12 | 210.00 | 494.47 |
-| Crucial | 2017-01 | 0.00 | 494.47 |
-| Crucial | 2017-02 | 0.00 | 494.47 |
-| Crucial | 2017-03 | 0.00 | 494.47 |
-| Crucial | 2017-04 | 0.00 | 494.47 |
-| Crucial | 2017-05 | 0.00 | 494.47 |
-| Crucial | 2017-06 | 0.00 | 494.47 |
-| Crucial | 2017-07 | 0.00 | 494.47 |
-| Crucial | 2017-08 | 0.00 | 494.47 |
-| Crucial | 2017-09 | 0.00 | 494.47 |
-| Crucial | 2017-10 | 0.00 | 494.47 |
-| Crucial | 2017-11 | 0.00 | 494.47 |
+The 12-month model horizon is 2016-12 through 2017-11. Each selected product has one month with nonzero demand; all other months in the horizon have zero demand. Unit cost is carried through months without observations. The full observed product-month aggregation is available in [`selected_product_monthly.csv`](outputs/dp/selected_product_monthly.csv).
+
+| Product | Nonzero month and demand | Average monthly unit cost |
+| --- | --- | ---: |
+| Asus Z10PE-D16 WS | 2017-08: 134 units | 704.99 |
+| Crucial | 2016-12: 210 units | 494.47 |
 
 ### Discretization and product parameters
 
@@ -310,11 +298,9 @@ The model horizon is the latest 12 contiguous calendar months present: 2016-12 t
 
 Asus Z10PE-D16 WS uses Δ=9 because Δ=10 would round the Xmax bound to zero; Crucial uses Δ=10. Capacity and Xmax are rounded down to multiples of Δ. These selected product histories are sparse: each has a single nonzero monthly demand in the chosen horizon.
 
-### Environment, solvers, and evaluation setup
+### Environment API and hand-worked cases
 
-VI starts from zero, applies synchronous Bellman optimality updates over all nonterminal states/actions, keeps terminal values zero, and stops when the maximum absolute value change is below θ=10⁻³. PI starts with a feasible zero-order policy, alternates iterative policy evaluation and improvement, uses the same tolerance, and stops when the policy is stable. Both use deterministic smallest-order tie-breaking.
-
-## Representative Iteration Outputs
+The environment implements `reset()`, `step(action)`, `get_valid_actions(state)`, and a model returning possible transitions, probabilities, and rewards.
 
 The following checks were computed against the transition model, including the assignment’s expected immediate reward example.
 
@@ -326,7 +312,33 @@ The following checks were computed against the transition model, including the a
 
 For the assignment example, opening inventory=50, order=80, unit cost=100, holding cost=5, shortage penalty=200, and demand outcomes 100/120/140 with probabilities 0.2/0.6/0.2 yield expected immediate reward −8,460.
 
-### Representative Bellman iteration outputs
+### Task 2A: Value Iteration
+
+### Environment, solvers, and evaluation setup
+
+VI starts from zero, applies synchronous Bellman optimality updates over all nonterminal states/actions, keeps terminal values zero, and stops when the maximum absolute value change is below θ=10⁻³.
+
+### VI convergence and diagnostics
+
+| Product | VI sweeps | Final value change | Runtime (s) | Optimal initial-state value |
+| --- | ---: | ---: | ---: | ---: |
+| Asus Z10PE-D16 WS | 13 | 0.000000 | 0.0565 | -134,512.09 |
+| Crucial | 13 | 0.000000 | 0.0833 | -192,843.30 |
+
+### Task 2B: Policy Iteration
+
+PI starts with a feasible zero-order policy, alternates iterative policy evaluation and improvement, uses the same tolerance, and stops when the policy is stable. Both use deterministic smallest-order tie-breaking.
+
+### PI diagnostics
+
+| Product | PI improvement iterations | Total evaluation sweeps | Runtime (s) | Optimal initial-state value |
+| --- | ---: | ---: | ---: | ---: |
+| Asus Z10PE-D16 WS | 3 | 32 | 0.0721 | -134,512.09 |
+| Crucial | 2 | 15 | 0.0533 | -192,843.30 |
+
+## Representative Iteration Outputs
+
+### Value Iteration sweeps
 
 The tables below show a few early sweeps and the final convergence change; complete traces are represented in the convergence plots, not expanded into every sweep.
 
@@ -335,6 +347,8 @@ The tables below show a few early sweeps and the final convergence change; compl
 | Asus Z10PE-D16 WS | 184,002.390 | 177,974.726 | 172,264.307 | 0.000 | 13 |
 | Crucial | 202,732.700 | 10,383.870 | 10,383.870 | 0.000 | 13 |
 
+### Policy Iteration evaluation sweeps
+
 | Product | PI evaluation change after sweep 1 | Sweep 2 | Sweep 3 | Final change | Evaluation sweeps | Improvement rounds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Asus Z10PE-D16 WS | 190,347.300 | 190,347.300 | 190,347.300 | 0.000 | 32 | 3 |
@@ -342,42 +356,46 @@ The tables below show a few early sweeps and the final convergence change; compl
 
 ## Convergence Plots
 
-**Asus Z10PE-D16 WS — convergence**
-
 ![Asus Z10PE-D16 WS VI and PI convergence](outputs/dp/Asus%20Z10PE-D16%20WS_convergence.png)
-
-**Asus Z10PE-D16 WS — optimal order quantity by month and opening inventory**
-
-![Asus Z10PE-D16 WS optimal order heatmap](outputs/dp/Asus%20Z10PE-D16%20WS_order.png)
-
-**Asus Z10PE-D16 WS — optimal state value by month and opening inventory**
-
-![Asus Z10PE-D16 WS optimal value heatmap](outputs/dp/Asus%20Z10PE-D16%20WS_value.png)
-
-**Crucial — convergence**
 
 ![Crucial VI and PI convergence](outputs/dp/Crucial_convergence.png)
 
-**Crucial — optimal order quantity by month and opening inventory**
+## Results
+
+### Task 3: Policy visualization and evaluation
+
+### Optimal order quantity and state value heatmaps
+
+**Asus Z10PE-D16 WS — order quantity**
+
+![Asus Z10PE-D16 WS optimal order heatmap](outputs/dp/Asus%20Z10PE-D16%20WS_order.png)
+
+**Asus Z10PE-D16 WS — optimal state value**
+
+![Asus Z10PE-D16 WS optimal value heatmap](outputs/dp/Asus%20Z10PE-D16%20WS_value.png)
+
+**Crucial — order quantity**
 
 ![Crucial optimal order heatmap](outputs/dp/Crucial_order.png)
 
-**Crucial — optimal state value by month and opening inventory**
+**Crucial — optimal state value**
 
 ![Crucial optimal value heatmap](outputs/dp/Crucial_value.png)
 
-## Results
+VI and PI were tested on the exact same 100 demand trajectories for each product, using common random numbers and seed 183. Fulfillment is fulfilled units divided by total demand × 100; it would be reported as N/A if total demand were zero. Total demand is positive for both products.
+
+| Product | Algorithm | Mean purchasing cost | Mean holding cost | Mean shortage cost | Mean total cost | Mean unmet demand | Fulfillment |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Asus Z10PE-D16 WS | VI | 57,104.19 | 13,958.80 | 63,068.41 | 134,131.40 | 44.73 | 66.80% |
+| Asus Z10PE-D16 WS | PI | 57,104.19 | 13,958.80 | 63,068.41 | 134,131.40 | 44.73 | 66.80% |
+| Crucial | VI | 4,944.70 | 0.00 | 186,316.30 | 191,261.00 | 188.40 | 9.60% |
+| Crucial | PI | 4,944.70 | 0.00 | 186,316.30 | 191,261.00 | 188.40 | 9.60% |
+
+## Comparative Analysis
+
+### Task 4: Comparative analysis and scalability
 
 Two independent finite-horizon inventory MDPs were solved for Asus Z10PE-D16 WS, Crucial. Value Iteration (VI) and Policy Iteration (PI) produced matching values and policies for both products under the tested tie rule. The model used 100 shared demand trajectories for policy comparison; the mean total costs were 134,131.40 and 191,261.00, respectively.
-
-VI starts from zero, applies synchronous Bellman optimality updates over all nonterminal states/actions, keeps terminal values zero, and stops when the maximum absolute value change is below θ=10⁻³. PI starts with a feasible zero-order policy, alternates iterative policy evaluation and improvement, uses the same tolerance, and stops when the policy is stable. Both use deterministic smallest-order tie-breaking.
-
-| PI improvements | Runtime (s) | Final VI change | Optimal initial-state value |
-| --- | --- | --- | --- | --- | --- | --- |
-| Asus Z10PE-D16 WS | VI | 13 | — | 0.0572 | 0.000000 | -134,512.09 |
-| Asus Z10PE-D16 WS | PI | 32 | 3.0 | 0.0738 | — | -134,512.09 |
-| Crucial | VI | 13 | — | 0.0831 | 0.000000 | -192,843.30 |
-| Crucial | PI | 15 | 2.0 | 0.0529 | — | -192,843.30 |
 
 The following table combines the metrics explicitly requested for the algorithm comparison. “Sweeps” is VI Bellman sweeps for VI and total policy-evaluation sweeps for PI. Wall-clock runtimes are from the recorded modular run and may change across machines.
 
@@ -388,14 +406,7 @@ The following table combines the metrics explicitly requested for the algorithm 
 | Crucial | VI | 13 | — | 0.0833 | -192,843.30 | 191,261.00 | 188.40 | 9.60% |
 | Crucial | PI | 15 | 2.0 | 0.0533 | -192,843.30 | 191,261.00 | 188.40 | 9.60% |
 
-VI and PI were tested on the exact same 100 demand trajectories for each product, using common random numbers and seed 183. Fulfillment is fulfilled units divided by total demand × 100; it would be reported as N/A if total demand were zero. Total demand is positive for both products.
-
-| Product | Algorithm | Mean purchasing cost | Mean holding cost | Mean shortage cost | Mean total cost | Mean unmet demand | Fulfillment |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Asus Z10PE-D16 WS | VI | 57,104.19 | 13,958.80 | 63,068.41 | 134,131.40 | 44.73 | 66.80% |
-| Asus Z10PE-D16 WS | PI | 57,104.19 | 13,958.80 | 63,068.41 | 134,131.40 | 44.73 | 66.80% |
-| Crucial | VI | 4,944.70 | 0.00 | 186,316.30 | 191,261.00 | 188.40 | 9.60% |
-| Crucial | PI | 4,944.70 | 0.00 | 186,316.30 | 191,261.00 | 188.40 | 9.60% |
+### Compact value-function and order-policy sample
 
 The complete state tables are kept in the linked CSV artifacts. This compact sample shows the initial state, capacity boundary, selected demand-month state, and terminal-month states for each product. VI and PI agree on the displayed actions and values.
 
@@ -412,7 +423,8 @@ The complete state tables are kept in the linked CSV artifacts. This compact sam
 | Crucial | 1 | 420 | 0 | 0 | -62,303.220 | -62,303.220 |
 | Crucial | 12 | 0 | 0 | 0 | 0.000 | 0.000 |
 | Crucial | 12 | 420 | 0 | 0 | -10,383.870 | -10,383.870 |
-## Comparative Analysis
+
+### Ordering patterns, shortage sensitivity, and scalability
 
 The selected demand histories are sparse, and the known monthly demand profile matters. For Asus Z10PE-D16 WS, nominal demand is 134 units in month 9 (August 2017) and zero in the preceding months; the policy orders up to Xmax=9 in earlier months to build stock because the per-month order cap prevents waiting until month 9 to accumulate enough inventory. For Crucial, nominal demand is 210 units in month 1 (December 2016), but initial inventory plus the month-1 Xmax=10 order is far below demand, so shortage is unavoidable; the policy orders zero in later zero-demand months. These explanations are for the nominal forecast; realized low/normal/high demand is stochastic.
 
@@ -430,8 +442,3 @@ Group G=183; `random.seed(183)` and `numpy.random.seed(183)`. Product selection 
 - Monthly product data: [`outputs/dp/selected_product_monthly.csv`](outputs/dp/selected_product_monthly.csv).
 - Combined solver and trajectory metrics: [`outputs/dp/dp_comparison.csv`](outputs/dp/dp_comparison.csv).
 - Full value and order arrays: [Asus VI values](outputs/dp/Asus%20Z10PE-D16%20WS_VI_values.csv), [Asus PI values](outputs/dp/Asus%20Z10PE-D16%20WS_PI_values.csv), [Asus VI policy](outputs/dp/Asus%20Z10PE-D16%20WS_VI_policy.csv), [Asus PI policy](outputs/dp/Asus%20Z10PE-D16%20WS_PI_policy.csv), [Crucial VI values](outputs/dp/Crucial_VI_values.csv), [Crucial PI values](outputs/dp/Crucial_PI_values.csv), [Crucial VI policy](outputs/dp/Crucial_VI_policy.csv), and [Crucial PI policy](outputs/dp/Crucial_PI_policy.csv).
-
-The assignment requires two separate PDFs (MAB and DP). This Markdown report is an editable source report and does not replace those PDFs. The current assignment folder contains DOCX exports but no PDF files. Export both reports to separate PDFs before submitting. The rubric also asks for commented source code in the report; the linked notebooks and modular Python files contain the implementation, so include those source modules as code appendices in the PDF or submit them as clearly identified accompanying code files.
-
-
-Local execution was used for these results. Complete the authorized Prayogshala run and attach the genuine timestamp, VM ID, and timestamped screenshots. No virtual-lab execution is claimed.

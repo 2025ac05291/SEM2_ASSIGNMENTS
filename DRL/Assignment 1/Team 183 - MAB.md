@@ -1,5 +1,9 @@
 # Group 183 — Multi-Armed Bandit: Credit-Card Fraud Investigation
 
+## Assignment Overview
+
+This report covers Part 1 of the lab: modeling credit-card fraud investigation as a stationary multi-armed bandit. It prepares privacy-safe amount/category arms, implements the CardFraud environment and Uniform, Greedy, ε-Greedy, and UCB strategies, then compares reward, pseudo-regret, optimal-arm allocation, and learning curves across repeated runs.
+
 ## Formulation
 
 Each pull allocates one investigation to an amount-cluster/category segment and reveals a binary fraud outcome. There is no evolving state that controls future transition dynamics, so a sequential MDP is unnecessary. This is not transaction classification: the objective is to schedule investigation effort toward segments with higher empirical fraud probability.
@@ -9,6 +13,8 @@ For arm *k*, the environment samples a transaction uniformly with replacement an
 ## Commented Source Code
 
 The following commented, modular source files implement data preparation, the environment, policies, experiment metrics, plotting, and the command-line entry point. These are the same files used by the standalone runner.
+
+Reference code base: [SEM2_ASSIGNMENTS — DRL/Assignment 1 at the specified commit](https://github.com/2025ac05291/SEM2_ASSIGNMENTS/tree/a0ee4e06d3d8badfc40c3c9e2b72ce3456e47d86/DRL/Assignment%201).
 
 #### `src/mab.py`
 
@@ -203,14 +209,17 @@ if __name__=='__main__': main()
 
 ## Implementation Details
 
+### Task 1: Dataset and environment design
+
 The input is restricted to `amt`, `category`, and `is_fraud`; identifying and unrelated fields are not loaded. Amounts are quantile-discretized, categories and clusters are zero-indexed, and `arm_index = cluster_index × M + category_index`. Empty arms are omitted. The processed output is privacy-safe and contains only the five assignment-approved fields.
 
-- **Uniform:** sample a valid arm uniformly beginning on round one.
-- **Greedy:** pull every valid arm once in seeded random order, then select a maximum estimated-value arm.
-- **Epsilon-greedy:** ε = 0.01, 0.05, and 0.10; every valid arm is pulled once before exploitation/exploration.
-- **UCB:** `Q(k) + c√(ln(t)/N(k))` using pre-selection estimates/counts; c = 2 and 4. Every valid arm is initialized once.
+### Environment API and reward update
 
-## Representative Iteration Outputs
+`CardFraud.reset()` clears per-run counts and estimates. `step(action)` samples one transaction uniformly with replacement from the selected valid arm and returns +1 for fraud or 0 otherwise. The selected estimate is updated with the sample-average rule, with N including the current pull. Empirical arm probabilities are used only by the environment and evaluation, never by action selection.
+
+### Required dataset outputs
+
+With L=3 quantile clusters and M=14 merchant categories, there are 42 valid nonempty arms. The amount cut points are 20.89 and 70.41. The privacy-safe sample, cluster ranges, and arm statistics follow.
 
 ### First 10 privacy-safe processed rows
 
@@ -286,9 +295,34 @@ These probabilities are reported for evaluation and environment definition; they
 
 The maximum empirical arm probability was μ* = 0.941176. Optimal arm(s): 2. All ties at the maximum are counted in optimal-arm pull percentages.
 
-### First 10 pulls from the first seeded Greedy run
+### Task 2: Random and Greedy strategies
 
-This excerpt shows only the initial warm-up rounds. It is generated using the recorded Greedy configuration/run seed; Q is updated from the observed reward after each pull. It is not the full 50,000-round trace.
+- **Uniform:** sample a valid arm uniformly beginning on round one.
+- **Greedy:** pull every valid arm once in seeded random order, then select an arm with the highest estimated value; ties are broken randomly.
+
+### Task 3: Controlled exploration
+
+### Epsilon-greedy configurations
+
+- **Epsilon-greedy:** ε = 0.01, 0.05, and 0.10; every valid arm is pulled once before exploitation/exploration.
+
+Each epsilon-greedy configuration initializes every valid arm once and then explores uniformly with probability ε; otherwise it selects a maximum estimated-value arm. The resulting reward, pseudo-regret, and optimal-arm pull allocation are included in Task 5.
+
+### Task 4: Confidence-based strategy
+
+### UCB configurations
+
+- **UCB:** `Q(k) + c√(ln(t)/N(k))` using pre-selection estimates/counts; c = 2 and 4. Every valid arm is initialized once.
+
+The implementation uses zero-based loop index t and evaluates `Q(k) + c√(ln(t+1)/N(k))` after initialization; this is the 1-based round count in the logarithm. Counts and estimates are taken before the current selection. The comparison of c=2 and c=4 appears in Task 5.
+
+## Representative Iteration Outputs
+
+### Greedy warm-up pulls
+
+The first 10 seeded Greedy initialization pulls are shown below as representative output. The complete run has 50,000 rounds; the report does not print all iterations.
+
+It is generated using the recorded Greedy configuration/run seed; Q is updated from the observed reward after each pull. It is not the full 50,000-round trace.
 
 | Round | Arm | Amount cluster | Merchant category | Reward | Updated Q for pulled arm |
 | ---: | ---: | ---: | --- | ---: | ---: |
@@ -313,6 +347,8 @@ Mean curves are generated from all runs; each plotted point is the across-run me
 
 ## Results
 
+### Task 5: Comparative performance analysis
+
 The task was modeled as a stationary investigation-scheduling bandit using 555,719 transactions, 14 merchant categories, 42 valid arms, and 5 independent runs of 50,000 rounds per strategy. Greedy had the highest mean reward (47,020.80) and the lowest mean pseudo-regret (38.59) in this seeded dataset. The result is dataset- and seed-specific.
 
 | Strategy | Mean final cumulative reward | Mean final cumulative pseudo-regret | Pulls to any optimal arm |
@@ -325,8 +361,9 @@ The task was modeled as a stationary investigation-scheduling bandit using 555,7
 | UCB c=2 | 45,280.40 | 1,794.77 | 96.17% |
 | UCB c=4 | 40,406.20 | 6,660.01 | 85.78% |
 
-
 ## Comparative Analysis
+
+### Interpretation
 
 Greedy achieved both the highest mean final reward (47,020.80) and lowest mean final pseudo-regret (38.59). It identified the maximum-risk segment (arm 2: cluster 0, gas_transport; μ=0.941176) and allocated 99.92% of pulls to an optimal arm. Uniform allocation spent most pulls on lower-risk segments. Here the seeded initialization exposed a highly informative segment early, which let Greedy perform very well. Greedy can fail when fraud is rare: an early zero can suppress a truly risky arm while a lucky arm receives most later pulls. Increasing epsilon consumed more rounds on exploration and reduced reward in these runs. UCB with c=4 explored more broadly and had greater regret than c=2 in this dataset.
 
@@ -340,13 +377,9 @@ Group configuration: G=183, `random.seed(183)`, and `numpy.random.seed(183)`. Ea
 
 MAB amount clusters: L=3. Merchant category count: M=14. Strategies: Uniform, Greedy, ε=0.01/0.05/0.10, UCB c=2/4. Every run uses 50,000 rounds inclusive of warm-up and five independent seed streams per configuration. The full seed schedule and package versions are stated above.
 
-### Artifacts and submission evidence
+### Artifacts
 
 - Complete executable implementation and generated tables/figures: [`Python notebooks consolidated/Team_183_MAB.ipynb`](Python%20notebooks%20consolidated/Team_183_MAB.ipynb).
 - Privacy-safe processed data: [`outputs/mab/processed_fraud_safe.csv`](outputs/mab/processed_fraud_safe.csv).
 - Arm statistics: [`outputs/mab/arm_statistics.csv`](outputs/mab/arm_statistics.csv).
 - Strategy table and learning-curve series: `outputs/mab/mab_comparison.csv` and `outputs/mab/mab_mean_curves.csv`. The standalone modular implementation is in [`Modular Project/src/mab.py`](Modular%20Project/src/mab.py) and [`Modular Project/src/plots.py`](Modular%20Project/src/plots.py).
-
-Local execution was used for these results. A genuine Prayogshala execution timestamp, VM ID, and timestamped screenshots remain required; no virtual-lab run is claimed.
-
-The assignment also requires a separate MAB PDF. Include this report and the code appendix in the PDF submission.
