@@ -1,0 +1,5 @@
+case,state,action,demand_outcome,expected_next_inventory,observed_next_inventory,expected_unmet,observed_unmet,expected_reward,observed_reward,passed
+Assignment worked example: low outcome,"(1, 50)",80,100,30,30,0,0,-8150,-8150.0,True
+Additional shortage case,"(1, 0)",0,100,0,0,100,100,-20000,-20000.0,True
+Additional inventory case,"(1, 50)",80,100,30,30,0,0,-8150,-8150.0,True
+Assignment example expected reward,"(1, 50)",80,weighted 100/120/140,varies,varies,varies,varies,-8460,-8460.0,True
