@@ -1,0 +1,25 @@
+{
+  "group": 183,
+  "base_seed_calls": "random.seed(183); numpy.random.seed(183)",
+  "python": "3.12.16",
+  "numpy": "2.3.5",
+  "pandas": "2.2.3",
+  "pillow": "13.0.0",
+  "created_utc": "2026-12-10T16:33:18.092078+00:00",
+  "runs": 5,
+  "rounds": 50000,
+  "seed_schedule": "group*100000 + config_index*1000 + run_index*37 + 1",
+  "L_requested": 3,
+  "L_actual": 3,
+  "invalid_rows_dropped": 0,
+  "tie_breaking": "uniform random among exact ties",
+  "mu_star": 0.9411764705882353,
+  "amount_edges": [
+    1.0,
+    20.89,
+    70.41,
+    22768.11
+  ],
+  "M": 14,
+  "valid_arms": 42
+}

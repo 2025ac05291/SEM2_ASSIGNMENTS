@@ -1,0 +1,47 @@
+{
+  "group": 183,
+  "base_seed_calls": "random.seed(183); numpy.random.seed(183)",
+  "python": "3.12.16",
+  "numpy": "2.3.5",
+  "pandas": "2.2.3",
+  "pillow": "13.0.0",
+  "created_utc": "2026-12-10T16:31:29.181838+00:00",
+  "trajectories": 100,
+  "seed": 183,
+  "selection": "sorted product list sampled without replacement using random.Random(group), then sorted for display",
+  "data": {
+    "mapping": {
+      "ProductName": "Product",
+      "OrderItemQuantity": "Quantity Ordered",
+      "PerUnitPrice": "Cost per Unit",
+      "OrderDate": "OrderDate"
+    },
+    "missing_demand": 0,
+    "missing_cost": 0,
+    "date_min": "2013-06-21",
+    "date_max": "2017-11-01",
+    "calendar_month_count": 25,
+    "selected_products": [
+      "Asus Z10PE-D16 WS",
+      "Crucial"
+    ],
+    "selected_months": [
+      "2016-12",
+      "2017-01",
+      "2017-02",
+      "2017-03",
+      "2017-04",
+      "2017-05",
+      "2017-06",
+      "2017-07",
+      "2017-08",
+      "2017-09",
+      "2017-10",
+      "2017-11"
+    ],
+    "missing_product_month_demand_filled_zero": true,
+    "missing_month_cost_carried_nearest": true
+  },
+  "shortage_stress_product": "Asus Z10PE-D16 WS",
+  "shortage_multiplier": 5
+}
