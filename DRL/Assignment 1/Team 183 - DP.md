@@ -442,3 +442,9 @@ Group G=183; `random.seed(183)` and `numpy.random.seed(183)`. Product selection 
 - Monthly product data: [`outputs/dp/selected_product_monthly.csv`](outputs/dp/selected_product_monthly.csv).
 - Combined solver and trajectory metrics: [`outputs/dp/dp_comparison.csv`](outputs/dp/dp_comparison.csv).
 - Full value and order arrays: [Asus VI values](outputs/dp/Asus%20Z10PE-D16%20WS_VI_values.csv), [Asus PI values](outputs/dp/Asus%20Z10PE-D16%20WS_PI_values.csv), [Asus VI policy](outputs/dp/Asus%20Z10PE-D16%20WS_VI_policy.csv), [Asus PI policy](outputs/dp/Asus%20Z10PE-D16%20WS_PI_policy.csv), [Crucial VI values](outputs/dp/Crucial_VI_values.csv), [Crucial PI values](outputs/dp/Crucial_PI_values.csv), [Crucial VI policy](outputs/dp/Crucial_VI_policy.csv), and [Crucial PI policy](outputs/dp/Crucial_PI_policy.csv).
+
+## Taxila Prayogshala Proof
+
+Screenshot evidence for the Dynamic Programming assignment:
+
+![Team 183 Dynamic Programming Prayogshala proof](Taxila%20Prayogshala%20proof/Team%20183%20-%20DP.png)

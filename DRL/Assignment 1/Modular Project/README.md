@@ -33,7 +33,12 @@ Install Jupyter if needed with `python -m pip install jupyter`. Open `notebooks/
 - `Team 183 - MAB.pdf` and `Team 183 - DP.pdf`: separate assignment reports.
 - PNG figures are produced by `src/plots.py` using Pillow.
 
-## Prayogshala evidence
+## Taxila Prayogshala proof
+
+The assignment proof screenshots are stored in the parent assignment folder:
+
+- [Team 183 — Dynamic Programming proof](../Taxila%20Prayogshala%20proof/Team%20183%20-%20DP.png)
+- [Team 183 — Multi-Armed Bandit proof](../Taxila%20Prayogshala%20proof/Team%20183%20-%20MAB.md.png)
 
 The assignment requires genuine timestamped screenshots and the actual VM ID from Prayogshala. Local execution is not a substitute. Run the notebooks in the authorized virtual lab, capture the notebook output and required screenshots, and include them with the submission. No virtual-lab execution is represented as completed here.
 

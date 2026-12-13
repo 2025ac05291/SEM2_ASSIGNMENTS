@@ -383,3 +383,9 @@ MAB amount clusters: L=3. Merchant category count: M=14. Strategies: Uniform, Gr
 - Privacy-safe processed data: [`outputs/mab/processed_fraud_safe.csv`](outputs/mab/processed_fraud_safe.csv).
 - Arm statistics: [`outputs/mab/arm_statistics.csv`](outputs/mab/arm_statistics.csv).
 - Strategy table and learning-curve series: `outputs/mab/mab_comparison.csv` and `outputs/mab/mab_mean_curves.csv`. The standalone modular implementation is in [`Modular Project/src/mab.py`](Modular%20Project/src/mab.py) and [`Modular Project/src/plots.py`](Modular%20Project/src/plots.py).
+
+## Taxila Prayogshala Proof
+
+Screenshot evidence for the Multi-Armed Bandit assignment:
+
+![Team 183 Multi-Armed Bandit Prayogshala proof](Taxila%20Prayogshala%20proof/Team%20183%20-%20MAB.md.png)
