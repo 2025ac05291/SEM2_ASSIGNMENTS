@@ -379,7 +379,7 @@ MAB amount clusters: L=3. Merchant category count: M=14. Strategies: Uniform, Gr
 
 ### Artifacts
 
-- Complete executable implementation and generated tables/figures: [`Python notebooks consolidated/Team_183_MAB.ipynb`](Python%20notebooks%20consolidated/Team_183_MAB.ipynb).
+- Complete executable implementation and generated tables/figures: [`Python notebooks consolidated/Team_183_MAB.ipynb`](https://github.com/2025ac05291/SEM2_ASSIGNMENTS/blob/main/DRL/Assignment%201/executed%20Python%20notebooks/Team_183_MAB.ipynb).
 - Privacy-safe processed data: [`outputs/mab/processed_fraud_safe.csv`](outputs/mab/processed_fraud_safe.csv).
 - Arm statistics: [`outputs/mab/arm_statistics.csv`](outputs/mab/arm_statistics.csv).
 - Strategy table and learning-curve series: `outputs/mab/mab_comparison.csv` and `outputs/mab/mab_mean_curves.csv`. The standalone modular implementation is in [`Modular Project/src/mab.py`](Modular%20Project/src/mab.py) and [`Modular Project/src/plots.py`](Modular%20Project/src/plots.py).
